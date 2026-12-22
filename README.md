@@ -316,16 +316,6 @@ DB_NAME="mario_db"
 
 ---
 
-## 🤝 مشارکت در توسعه
-
-مشارکت‌های شما برای بهبود **GameMario** ارزشمند است:
-1. مخزن را Fork کنید.
-2. یک شاخه جدید بسازید (`git checkout -b feature/amazing-feature`).
-3. تغییرات خود را ثبت کنید (`git commit -m 'Add amazing feature'`).
-4. به شاخه خود Push کنید (`git push origin feature/amazing-feature`).
-5. یک Pull Request باز کنید.
-
----
 
 <div align="center">
 
