@@ -1,4 +1,6 @@
-  var API_BASE = window.location.pathname.includes('/pages/') ? '../src/api.php' : 'src/api.php';
+var API_BASE = window.location.pathname.includes("/pages/")
+  ? "../src/api.php"
+  : "src/api.php";
 document.addEventListener("DOMContentLoaded", () => {
   // --- Server Time Service ---
   const TimeService = {
@@ -21,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     nowString(format = "YYYY-MM-DD HH:mm:ss") {
       return this.nowMoment().format(format);
-    }
+    },
   };
 
   // --- Global State & Elements ---
@@ -609,7 +611,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : "---";
   const getEl = (id) => document.getElementById(id);
   const addListener = (target, event, handler) => {
-    const el = typeof target === 'string' ? getEl(target) : target;
+    const el = typeof target === "string" ? getEl(target) : target;
     if (el) {
       el.addEventListener(event, handler);
     }
@@ -708,7 +710,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     saveHistory() {
       try {
-        localStorage.setItem(NOTIFICATION_STORAGE_KEY, JSON.stringify(this.history.slice(0, MAX_NOTIFICATION_HISTORY)));
+        localStorage.setItem(
+          NOTIFICATION_STORAGE_KEY,
+          JSON.stringify(this.history.slice(0, MAX_NOTIFICATION_HISTORY)),
+        );
       } catch (e) {
         console.error("Failed to save notification history:", e);
       }
@@ -744,10 +749,10 @@ document.addEventListener("DOMContentLoaded", () => {
         type === "error"
           ? "خطا در سیستم"
           : type === "warning"
-          ? "هشدار"
-          : type === "success"
-          ? "عملیات موفق"
-          : "اطلاع‌رسانی";
+            ? "هشدار"
+            : type === "success"
+              ? "عملیات موفق"
+              : "اطلاع‌رسانی";
 
       const item = {
         id: "notif_" + now + "_" + Math.random().toString(36).substr(2, 5),
@@ -884,8 +889,13 @@ document.addEventListener("DOMContentLoaded", () => {
             iconSvg = `<svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`;
           }
 
-          const timeFormatted = typeof moment !== "undefined" ? moment(item.timestamp).fromNow() : item.timestamp;
-          const unreadDot = !item.read ? `<span class="w-2.5 h-2.5 bg-red-500 rounded-full shrink-0 animate-pulse"></span>` : "";
+          const timeFormatted =
+            typeof moment !== "undefined"
+              ? moment(item.timestamp).fromNow()
+              : item.timestamp;
+          const unreadDot = !item.read
+            ? `<span class="w-2.5 h-2.5 bg-red-500 rounded-full shrink-0 animate-pulse"></span>`
+            : "";
 
           return `
             <div class="p-3 mb-2 rounded-lg border-r-4 ${typeColor} hover:bg-stone-700/80 transition duration-150 flex items-start gap-3 relative cursor-pointer" onclick="NotificationCenter.markAsRead('${item.id}')">
@@ -1099,7 +1109,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (cached) {
         localData.customers = parseDates(cached, "customers");
         renderCustomersTable(localData.customers);
-        const cLm = getEl("customers-load-more"); if (cLm) cLm.classList.add("hidden");
+        const cLm = getEl("customers-load-more");
+        if (cLm) cLm.classList.add("hidden");
         return;
       }
     }
@@ -1190,8 +1201,14 @@ document.addEventListener("DOMContentLoaded", () => {
           ? aVal - bVal
           : bVal - aVal;
       } else if (customerViewState.sortBy === "creditLimit") {
-        aVal = (aVal === null || aVal === undefined || aVal === "") ? Infinity : parseFloat(aVal);
-        bVal = (bVal === null || bVal === undefined || bVal === "") ? Infinity : parseFloat(bVal);
+        aVal =
+          aVal === null || aVal === undefined || aVal === ""
+            ? Infinity
+            : parseFloat(aVal);
+        bVal =
+          bVal === null || bVal === undefined || bVal === ""
+            ? Infinity
+            : parseFloat(bVal);
         return customerViewState.sortOrder === "asc"
           ? aVal - bVal
           : bVal - aVal;
@@ -1211,25 +1228,35 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     tableBody.innerHTML = sortedCustomers
-      .map(
-        (customer) => {
-          const balance = Number(customer.balance || 0);
-          const debt = balance < 0 ? Math.abs(balance) : 0;
-          const limit = (customer.creditLimit === null || customer.creditLimit === undefined || customer.creditLimit === "") ? null : Number(customer.creditLimit);
-          const available = limit === null ? null : (balance + limit);
+      .map((customer) => {
+        const balance = Number(customer.balance || 0);
+        const debt = balance < 0 ? Math.abs(balance) : 0;
+        const limit =
+          customer.creditLimit === null ||
+          customer.creditLimit === undefined ||
+          customer.creditLimit === ""
+            ? null
+            : Number(customer.creditLimit);
+        const available = limit === null ? null : balance + limit;
 
-          const debtText = debt > 0 ? `<span class="text-red-400 font-bold">${formatCurrency(debt)} (بدهکار)</span>` : (balance > 0 ? `<span class="text-green-400">${formatCurrency(balance)} (بستانکار)</span>` : "۰ تومان");
-          const limitText = limit === null ? "آزاد" : formatCurrency(limit);
-          const availText = available === null ? "آزاد" : formatCurrency(available);
+        const debtText =
+          debt > 0
+            ? `<span class="text-red-400 font-bold">${formatCurrency(debt)} (بدهکار)</span>`
+            : balance > 0
+              ? `<span class="text-green-400">${formatCurrency(balance)} (بستانکار)</span>`
+              : "۰ تومان";
+        const limitText = limit === null ? "آزاد" : formatCurrency(limit);
+        const availText =
+          available === null ? "آزاد" : formatCurrency(available);
 
-          return `
+        return `
                 <tr class="border-b border-stone-700 hover:bg-stone-800">
                     <td class="px-6 py-4 font-medium text-white">${customer.name}</td>
                     <td class="px-6 py-4">${customer.subCode || "---"}</td>
                     <td class="px-6 py-4 hidden sm:table-cell">${customer.phone || "---"}</td>
                     <td class="px-6 py-4">${debtText}</td>
                     <td class="px-6 py-4 text-stone-300">${limitText}</td>
-                    <td class="px-6 py-4 font-bold ${available !== null && available <= 0 ? 'text-red-400' : 'text-green-400'}">${availText}</td>
+                    <td class="px-6 py-4 font-bold ${available !== null && available <= 0 ? "text-red-400" : "text-green-400"}">${availText}</td>
                     <td class="px-6 py-4 text-center">
                         <div class="flex items-center justify-center gap-x-3">
                             <button onclick="openCustomerHistoryModal('${customer.id}')" title="جزئیات فاکتورهای اعتباری" class="icon-btn text-gray-400 hover:text-gray-300">${ICONS.eye}</button>
@@ -1246,8 +1273,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
                     </td>
                 </tr>`;
-        },
-      )
+      })
       .join("");
   }
 
@@ -1474,7 +1500,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (cached) {
         localData.buffet = parseDates(cached, "buffet");
         renderBuffetTable(localData.buffet);
-        const bLm = getEl("buffet-load-more"); if (bLm) bLm.classList.add("hidden");
+        const bLm = getEl("buffet-load-more");
+        if (bLm) bLm.classList.add("hidden");
         return;
       }
     }
@@ -1792,7 +1819,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       checksTable.innerHTML = sortedChecks
         .map((check) => {
-          const isDue = moment(check.dueDate).isBefore(TimeService.nowMoment(), "day");
+          const isDue = moment(check.dueDate).isBefore(
+            TimeService.nowMoment(),
+            "day",
+          );
           const statusText =
             check.status === Constants.ORDER_STATUS_PAID
               ? "پرداخت شده"
@@ -1882,7 +1912,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const availableConsoles = localData.consoles.filter(
       (c) =>
         !localData.orders.some(
-          (o) => o.consoleId === c.id && o.status === Constants.ORDER_STATUS_ACTIVE,
+          (o) =>
+            o.consoleId === c.id && o.status === Constants.ORDER_STATUS_ACTIVE,
         ),
     );
 
@@ -1982,7 +2013,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ? consoleItem.rates[order.rateId]
         : null;
     const warningClass =
-      order.status === Constants.ORDER_STATUS_ACTIVE ? addSessionWarnings(order) : "";
+      order.status === Constants.ORDER_STATUS_ACTIVE
+        ? addSessionWarnings(order)
+        : "";
 
     let actionButtonsHTML = "";
     let timerHTML = "";
@@ -2130,7 +2163,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (!tournament.bracket && TimeService.nowDate() > new Date(tournament.regEndDate)) {
+    if (
+      !tournament.bracket &&
+      TimeService.nowDate() > new Date(tournament.regEndDate)
+    ) {
       generateBracket(tournament);
     }
 
@@ -2532,7 +2568,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (navPrev && navNext) {
-      if (reportsState.period === "monthly" || reportsState.period === "yearly") {
+      if (
+        reportsState.period === "monthly" ||
+        reportsState.period === "yearly"
+      ) {
         navPrev.classList.remove("hidden");
         navNext.classList.remove("hidden");
       } else {
@@ -2577,8 +2616,12 @@ document.addEventListener("DOMContentLoaded", () => {
           .endOf("day")
           .format("YYYY-MM-DD HH:mm:ss");
       } else {
-        startDate = TimeService.nowMoment().startOf("day").format("YYYY-MM-DD HH:mm:ss");
-        endDate = TimeService.nowMoment().endOf("day").format("YYYY-MM-DD HH:mm:ss");
+        startDate = TimeService.nowMoment()
+          .startOf("day")
+          .format("YYYY-MM-DD HH:mm:ss");
+        endDate = TimeService.nowMoment()
+          .endOf("day")
+          .format("YYYY-MM-DD HH:mm:ss");
       }
     }
 
@@ -2609,7 +2652,8 @@ document.addEventListener("DOMContentLoaded", () => {
       document
         .querySelectorAll(".daily-card-to-card-payment")
         .forEach(
-          (el) => (el.textContent = formatCurrency(stats.cardToCardPayment || 0)),
+          (el) =>
+            (el.textContent = formatCurrency(stats.cardToCardPayment || 0)),
         );
       document
         .querySelectorAll(".daily-credit-payment")
@@ -2640,7 +2684,10 @@ document.addEventListener("DOMContentLoaded", () => {
       setElText("net-profit", formatCurrency(stats.netProfit));
 
       // Chart only updates if the page is visible or during initialization
-      if ((isReportsPageVisible || !incomeChartInstance) && getEl("incomeChart")) {
+      if (
+        (isReportsPageVisible || !incomeChartInstance) &&
+        getEl("incomeChart")
+      ) {
         updateIncomeChart(period, stats.points);
       }
     } catch (error) {
@@ -2669,9 +2716,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const specificDateShamsi = moment(
           getEl("specific-date-input").value,
         ).format("jYYYY/jMM/jDD");
-        if (chartTitleEl) chartTitleEl.textContent = `نمودار درآمد و هزینه برای ${specificDateShamsi}`;
+        if (chartTitleEl)
+          chartTitleEl.textContent = `نمودار درآمد و هزینه برای ${specificDateShamsi}`;
       } else {
-        if (chartTitleEl) chartTitleEl.textContent = `نمودار درآمد و هزینه امروز (${currentMoment.format("jYYYY/jMM/jDD")})`;
+        if (chartTitleEl)
+          chartTitleEl.textContent = `نمودار درآمد و هزینه امروز (${currentMoment.format("jYYYY/jMM/jDD")})`;
       }
 
       labels = Array.from({ length: 24 }, (_, i) => `${i}:00`);
@@ -2693,7 +2742,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     } else if (period === "monthly") {
-      if (chartTitleEl) chartTitleEl.textContent = `نمودار درآمد و هزینه ماه ${currentMoment.format("jMMMM jYYYY")}`;
+      if (chartTitleEl)
+        chartTitleEl.textContent = `نمودار درآمد و هزینه ماه ${currentMoment.format("jMMMM jYYYY")}`;
       const jYear = currentMoment.jYear();
       const jMonth = currentMoment.jMonth();
       const daysInMonth = moment.jDaysInMonth(jYear, jMonth);
@@ -2716,7 +2766,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     } else {
       // yearly
-      if (chartTitleEl) chartTitleEl.textContent = `نمودار درآمد و هزینه سال ${currentMoment.format("jYYYY")}`;
+      if (chartTitleEl)
+        chartTitleEl.textContent = `نمودار درآمد و هزینه سال ${currentMoment.format("jYYYY")}`;
       const jYear = currentMoment.jYear();
       labels = JALAALI_MONTHS;
       incomeData = Array(12).fill(0);
@@ -3267,8 +3318,8 @@ document.addEventListener("DOMContentLoaded", () => {
     currentUser = null;
     sessionStorage.removeItem("currentUser");
     if (dataSyncInterval) clearInterval(dataSyncInterval);
-    const inPagesDir = window.location.pathname.includes('/pages/');
-    window.location.href = inPagesDir ? 'login.html' : 'pages/login.html';
+    const inPagesDir = window.location.pathname.includes("/pages/");
+    window.location.href = inPagesDir ? "login.html" : "pages/login.html";
   }
 
   // Event listeners
@@ -3670,23 +3721,44 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     setVisible('a[data-page="orders"]', hasPermission(PERMISSIONS.VIEW_ORDERS));
-    setVisible('a[data-page="tournaments"]', hasPermission(PERMISSIONS.VIEW_TOURNAMENTS));
-    setVisible('a[data-page="reports"]', hasPermission(PERMISSIONS.VIEW_REPORTS));
-    setVisible('a[data-page="customers"]', hasPermission(PERMISSIONS.VIEW_CUSTOMERS));
+    setVisible(
+      'a[data-page="tournaments"]',
+      hasPermission(PERMISSIONS.VIEW_TOURNAMENTS),
+    );
+    setVisible(
+      'a[data-page="reports"]',
+      hasPermission(PERMISSIONS.VIEW_REPORTS),
+    );
+    setVisible(
+      'a[data-page="customers"]',
+      hasPermission(PERMISSIONS.VIEW_CUSTOMERS),
+    );
     setVisible('a[data-page="buffet"]', hasPermission(PERMISSIONS.VIEW_BUFFET));
-    setVisible('a[data-page="expenses"]', hasPermission(PERMISSIONS.VIEW_EXPENSES));
-    setVisible('a[data-page="secretary"]', hasPermission(PERMISSIONS.VIEW_SECRETARY));
-    setVisible('a[data-page="settings"]', hasPermission(PERMISSIONS.VIEW_SETTINGS));
+    setVisible(
+      'a[data-page="expenses"]',
+      hasPermission(PERMISSIONS.VIEW_EXPENSES),
+    );
+    setVisible(
+      'a[data-page="secretary"]',
+      hasPermission(PERMISSIONS.VIEW_SECRETARY),
+    );
+    setVisible(
+      'a[data-page="settings"]',
+      hasPermission(PERMISSIONS.VIEW_SETTINGS),
+    );
   }
 
   // [REFACTORED] navigateTo is now the controller for page visibility and calls the fetch/render function
   async function navigateTo(pageId) {
-    const inPagesDir = window.location.pathname.includes('/pages/');
-    const fileName = window.location.pathname.split('/').pop().replace('.html', '');
-    const currentPath = inPagesDir ? (fileName || 'orders') : 'status';
+    const inPagesDir = window.location.pathname.includes("/pages/");
+    const fileName = window.location.pathname
+      .split("/")
+      .pop()
+      .replace(".html", "");
+    const currentPath = inPagesDir ? fileName || "orders" : "status";
 
-    if (pageId === 'status') {
-      window.location.href = inPagesDir ? '../index.html' : 'index.html';
+    if (pageId === "status") {
+      window.location.href = inPagesDir ? "../index.html" : "index.html";
       return;
     }
 
@@ -3703,7 +3775,9 @@ document.addEventListener("DOMContentLoaded", () => {
         hideLoading();
       }
     } else {
-      window.location.href = inPagesDir ? `${pageId}.html` : `pages/${pageId}.html`;
+      window.location.href = inPagesDir
+        ? `${pageId}.html`
+        : `pages/${pageId}.html`;
     }
   }
 
@@ -3755,7 +3829,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const creditLimitVal = getEl("customer-credit-limit").value.trim();
-    const creditLimit = creditLimitVal === "" ? null : getNumericValue("customer-credit-limit");
+    const creditLimit =
+      creditLimitVal === "" ? null : getNumericValue("customer-credit-limit");
 
     const newCustomer = {
       id: generateId(),
@@ -3908,7 +3983,9 @@ document.addEventListener("DOMContentLoaded", () => {
     getEl("edit-customer-sub-code").value = customer.subCode || "";
     getEl("edit-customer-phone").value = customer.phone || "";
     getEl("edit-customer-credit-limit").value =
-      customer.creditLimit !== null && customer.creditLimit !== undefined && customer.creditLimit !== ""
+      customer.creditLimit !== null &&
+      customer.creditLimit !== undefined &&
+      customer.creditLimit !== ""
         ? customer.creditLimit
         : "";
     openModal("edit-customer-modal");
@@ -3921,28 +3998,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const currentBalance = Number(customer.balance || 0);
     const debt = currentBalance < 0 ? Math.abs(currentBalance) : 0;
-    const creditLimit = (customer.creditLimit === null || customer.creditLimit === undefined || customer.creditLimit === "") ? null : Number(customer.creditLimit);
-    const availableCredit = creditLimit === null ? null : (currentBalance + creditLimit);
+    const creditLimit =
+      customer.creditLimit === null ||
+      customer.creditLimit === undefined ||
+      customer.creditLimit === ""
+        ? null
+        : Number(customer.creditLimit);
+    const availableCredit =
+      creditLimit === null ? null : currentBalance + creditLimit;
 
     const summaryEl = getEl("customer-history-summary");
     if (summaryEl) {
       summaryEl.innerHTML = `
         <div class="bg-stone-900 p-2 rounded border border-stone-700">
           <div class="text-stone-400">بدهی فعلی:</div>
-          <div class="text-sm font-bold ${debt > 0 ? 'text-red-400' : 'text-stone-200'}">${formatCurrency(debt)}</div>
+          <div class="text-sm font-bold ${debt > 0 ? "text-red-400" : "text-stone-200"}">${formatCurrency(debt)}</div>
         </div>
         <div class="bg-stone-900 p-2 rounded border border-stone-700">
           <div class="text-stone-400">سقف اعتبار:</div>
-          <div class="text-sm font-bold text-stone-200">${creditLimit === null ? 'آزاد' : formatCurrency(creditLimit)}</div>
+          <div class="text-sm font-bold text-stone-200">${creditLimit === null ? "آزاد" : formatCurrency(creditLimit)}</div>
         </div>
         <div class="bg-stone-900 p-2 rounded border border-stone-700">
           <div class="text-stone-400">اعتبار قابل استفاده:</div>
-          <div class="text-sm font-bold ${availableCredit !== null && availableCredit <= 0 ? 'text-red-400' : 'text-green-400'}">${availableCredit === null ? 'آزاد' : formatCurrency(availableCredit)}</div>
+          <div class="text-sm font-bold ${availableCredit !== null && availableCredit <= 0 ? "text-red-400" : "text-green-400"}">${availableCredit === null ? "آزاد" : formatCurrency(availableCredit)}</div>
         </div>
         <div class="bg-stone-900 p-2 rounded border border-stone-700">
           <div class="text-stone-400">وضعیت اعتبار:</div>
-          <div class="text-sm font-bold ${debt > 0 ? (availableCredit !== null && availableCredit <= 0 ? 'text-red-400' : 'text-yellow-400') : 'text-green-400'}">
-            ${debt > 0 ? (availableCredit !== null && availableCredit <= 0 ? 'سقف پر شده' : 'دارای بدهی') : 'بدون بدهی'}
+          <div class="text-sm font-bold ${debt > 0 ? (availableCredit !== null && availableCredit <= 0 ? "text-red-400" : "text-yellow-400") : "text-green-400"}">
+            ${debt > 0 ? (availableCredit !== null && availableCredit <= 0 ? "سقف پر شده" : "دارای بدهی") : "بدون بدهی"}
           </div>
         </div>
       `;
@@ -3961,7 +4044,9 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter((order) => {
           if (order.status !== Constants.ORDER_STATUS_PAID) return false;
           const hasCreditPayment = (order.payments || []).some(
-            (p) => p.method === Constants.PAYMENT_TYPE_CREDIT && p.customerId === customerId,
+            (p) =>
+              p.method === Constants.PAYMENT_TYPE_CREDIT &&
+              p.customerId === customerId,
           );
           if (hasCreditPayment) return true;
           if (order.customerId === customerId && order.description) {
@@ -3999,7 +4084,9 @@ document.addEventListener("DOMContentLoaded", () => {
             });
           } else {
             const creditPayment = (order.payments || []).find(
-              (p) => p.method === Constants.PAYMENT_TYPE_CREDIT && p.customerId === customerId,
+              (p) =>
+                p.method === Constants.PAYMENT_TYPE_CREDIT &&
+                p.customerId === customerId,
             );
             if (creditPayment) {
               let description = `فاکتور #${order.invoiceNumber || order.id.substr(0, 5)}`;
@@ -4196,7 +4283,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (customerIndex > -1) {
       const customer = localData.customers[customerIndex];
       const creditLimitVal = getEl("edit-customer-credit-limit").value.trim();
-      const creditLimit = creditLimitVal === "" ? null : getNumericValue("edit-customer-credit-limit");
+      const creditLimit =
+        creditLimitVal === ""
+          ? null
+          : getNumericValue("edit-customer-credit-limit");
 
       const updatedCustomer = {
         ...customer,
@@ -4695,7 +4785,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (consoleId) {
       const activeSessionExists = (localData.orders || []).some(
-        (o) => o.consoleId === consoleId && o.status === Constants.ORDER_STATUS_ACTIVE
+        (o) =>
+          o.consoleId === consoleId &&
+          o.status === Constants.ORDER_STATUS_ACTIVE,
       );
       if (activeSessionExists) {
         showNotification("این کنسول در حال حاضر دارای یک جلسه فعال است.", true);
@@ -4813,7 +4905,9 @@ document.addEventListener("DOMContentLoaded", () => {
       (c) =>
         !localData.orders.some(
           (o) =>
-            o.status === Constants.ORDER_STATUS_ACTIVE && o.consoleId === c.id && o.id !== orderId,
+            o.status === Constants.ORDER_STATUS_ACTIVE &&
+            o.consoleId === c.id &&
+            o.id !== orderId,
         ),
     );
     consoleSelect.innerHTML = availableConsoles
@@ -5168,7 +5262,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function recalculateEditPaidOrder() {
     if (!currentPaidOrderEdit) return;
 
-    const gameCost = Math.round((currentPaidOrderEdit.order.finalGameCost || 0) / 1000) * 1000;
+    const gameCost =
+      Math.round((currentPaidOrderEdit.order.finalGameCost || 0) / 1000) * 1000;
     const buffetCost = currentPaidOrderEdit.buffetItems.reduce(
       (sum, item) => sum + item.sellPrice * item.quantity,
       0,
@@ -5190,7 +5285,9 @@ document.addEventListener("DOMContentLoaded", () => {
       0,
     );
     const remaining = totalAmount - paidTotal;
-    getEl("edit-paid-remaining-amount").textContent = formatCurrency(remaining > 0 ? remaining : 0);
+    getEl("edit-paid-remaining-amount").textContent = formatCurrency(
+      remaining > 0 ? remaining : 0,
+    );
 
     renderEditPaidBuffetList();
     renderEditPaidServicesList();
@@ -5201,7 +5298,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const container = getEl("edit-paid-buffet-list");
     if (!container || !currentPaidOrderEdit) return;
     if (currentPaidOrderEdit.buffetItems.length === 0) {
-      container.innerHTML = '<p class="text-xs text-stone-500 italic">هیچ آیتم بوفه‌ای ثبت نشده است.</p>';
+      container.innerHTML =
+        '<p class="text-xs text-stone-500 italic">هیچ آیتم بوفه‌ای ثبت نشده است.</p>';
       return;
     }
     container.innerHTML = currentPaidOrderEdit.buffetItems
@@ -5226,7 +5324,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const container = getEl("edit-paid-services-list");
     if (!container || !currentPaidOrderEdit) return;
     if (currentPaidOrderEdit.services.length === 0) {
-      container.innerHTML = '<p class="text-xs text-stone-500 italic">هیچ خدماتی ثبت نشده است.</p>';
+      container.innerHTML =
+        '<p class="text-xs text-stone-500 italic">هیچ خدماتی ثبت نشده است.</p>';
       return;
     }
     container.innerHTML = currentPaidOrderEdit.services
@@ -5250,9 +5349,17 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderEditPaidPaymentsList() {
     const container = getEl("edit-paid-payments-list");
     if (!container || !currentPaidOrderEdit) return;
-    const methodLabels = { cash: "نقد", card: "کارتخوان", card_to_card: "کارت به کارت", credit: "اعتبار", discount: "تخفیف", check: "چک" };
+    const methodLabels = {
+      cash: "نقد",
+      card: "کارتخوان",
+      card_to_card: "کارت به کارت",
+      credit: "اعتبار",
+      discount: "تخفیف",
+      check: "چک",
+    };
     if (currentPaidOrderEdit.payments.length === 0) {
-      container.innerHTML = '<p class="text-xs text-stone-500 italic">هیچ پرداختی ثبت نشده است.</p>';
+      container.innerHTML =
+        '<p class="text-xs text-stone-500 italic">هیچ پرداختی ثبت نشده است.</p>';
       return;
     }
     container.innerHTML = currentPaidOrderEdit.payments
@@ -5265,7 +5372,10 @@ document.addEventListener("DOMContentLoaded", () => {
           if (creditCustomer) {
             paymentText = `${methodLabels[p.method]} (${creditCustomer.name}): ${formatCurrency(p.amount)}`;
           }
-        } else if ((p.method === Constants.PAYMENT_TYPE_CHECK || p.method === "check") && p.checkDate) {
+        } else if (
+          (p.method === Constants.PAYMENT_TYPE_CHECK || p.method === "check") &&
+          p.checkDate
+        ) {
           paymentText += ` (تاریخ چک: ${formatShamsiDate(p.checkDate)})`;
         }
         return `
@@ -5295,7 +5405,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const buffetItem = localData.buffet.find((b) => b.id === itemId);
         if (!buffetItem) return;
 
-        const existing = currentPaidOrderEdit.buffetItems.find((i) => i.id === itemId);
+        const existing = currentPaidOrderEdit.buffetItems.find(
+          (i) => i.id === itemId,
+        );
         if (existing) {
           existing.quantity += qty;
         } else {
@@ -5314,10 +5426,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const defaultServiceSelect = getEl("edit-paid-default-service-select");
     if (defaultServiceSelect) {
       defaultServiceSelect.onchange = () => {
-        const selectedOpt = defaultServiceSelect.options[defaultServiceSelect.selectedIndex];
+        const selectedOpt =
+          defaultServiceSelect.options[defaultServiceSelect.selectedIndex];
         if (selectedOpt && selectedOpt.value) {
-          getEl("edit-paid-service-desc").value = selectedOpt.dataset.desc || "";
-          getEl("edit-paid-service-price").value = formatCurrency(selectedOpt.dataset.price || 0);
+          getEl("edit-paid-service-desc").value =
+            selectedOpt.dataset.desc || "";
+          getEl("edit-paid-service-price").value = formatCurrency(
+            selectedOpt.dataset.price || 0,
+          );
         }
       };
     }
@@ -5347,8 +5463,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const method = paymentMethodSelect.value;
         const checkContainer = getEl("edit-paid-check-date-container");
         const creditContainer = getEl("edit-paid-credit-customer-container");
-        if (checkContainer) checkContainer.classList.toggle("hidden", method !== "check");
-        if (creditContainer) creditContainer.classList.toggle("hidden", method !== "credit");
+        if (checkContainer)
+          checkContainer.classList.toggle("hidden", method !== "check");
+        if (creditContainer)
+          creditContainer.classList.toggle("hidden", method !== "credit");
       };
     }
 
@@ -5361,13 +5479,15 @@ document.addEventListener("DOMContentLoaded", () => {
           resultsEl.innerHTML = "";
           return;
         }
-        const matches = (localData.customers || []).filter((c) =>
-          c.name.toLowerCase().includes(term) || (c.phone && c.phone.includes(term))
+        const matches = (localData.customers || []).filter(
+          (c) =>
+            c.name.toLowerCase().includes(term) ||
+            (c.phone && c.phone.includes(term)),
         );
         resultsEl.innerHTML = matches
           .map(
             (c) =>
-              `<div class="p-2 hover:bg-stone-700 cursor-pointer text-xs" onclick="selectEditPaidCreditCustomer('${c.id}', '${c.name.replace(/'/g, "\\'")}')">${c.name} (اعتبار: ${formatCurrency(c.balance || 0)})</div>`
+              `<div class="p-2 hover:bg-stone-700 cursor-pointer text-xs" onclick="selectEditPaidCreditCustomer('${c.id}', '${c.name.replace(/'/g, "\\'")}')">${c.name} (اعتبار: ${formatCurrency(c.balance || 0)})</div>`,
           )
           .join("");
       };
@@ -5398,7 +5518,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (method === "credit") {
           const customerId = currentPaidOrderEdit.creditCustomerId;
           if (!customerId) {
-            errorEl.textContent = "لطفا یک مشتری برای پرداخت از اعتبار انتخاب کنید.";
+            errorEl.textContent =
+              "لطفا یک مشتری برای پرداخت از اعتبار انتخاب کنید.";
             errorEl.classList.remove("hidden");
             return;
           }
@@ -5461,7 +5582,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const discountPart = currentPaidOrderEdit.payments.find(p => p.method === "discount" || p.method === Constants.PAYMENT_TYPE_DISCOUNT);
+    const discountPart = currentPaidOrderEdit.payments.find(
+      (p) =>
+        p.method === "discount" || p.method === Constants.PAYMENT_TYPE_DISCOUNT,
+    );
     const discountAmount = discountPart ? Number(discountPart.amount) : 0;
 
     const orderData = {
@@ -5810,9 +5934,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const accessibleLogs =
       !currentUser?.isAdmin && !hasPermission(PERMISSIONS.MANAGE_SECRETARY_LOGS)
         ? localData.secretary_log.filter(
-            (log) => log.status === Constants.LOG_STATUS_PAID && log.user_id === currentUser.id,
+            (log) =>
+              log.status === Constants.LOG_STATUS_PAID &&
+              log.user_id === currentUser.id,
           )
-        : localData.secretary_log.filter((log) => log.status === Constants.LOG_STATUS_PAID);
+        : localData.secretary_log.filter(
+            (log) => log.status === Constants.LOG_STATUS_PAID,
+          );
 
     const groupedByMonth = accessibleLogs.reduce((acc, log) => {
       const user = localData.users.find((u) => u.id === log.user_id);
@@ -5841,7 +5969,7 @@ document.addEventListener("DOMContentLoaded", () => {
       acc[userMonthKey].baseAmount += bAmount;
       acc[userMonthKey].totalBonus += bonus;
       acc[userMonthKey].totalFine += fine;
-      acc[userMonthKey].finalAmount += (bAmount + bonus - fine);
+      acc[userMonthKey].finalAmount += bAmount + bonus - fine;
       acc[userMonthKey].logCount++;
       return acc;
     }, {});
@@ -5873,7 +6001,8 @@ document.addEventListener("DOMContentLoaded", () => {
                                       مبلغ دریافتی: ${formatCurrency(group.finalAmount)} (${group.logCount} رکورد)
                                     </p>
                                     ${
-                                      group.totalBonus > 0 || group.totalFine > 0
+                                      group.totalBonus > 0 ||
+                                      group.totalFine > 0
                                         ? `<p class="text-xs text-stone-400">پایه: ${formatCurrency(group.baseAmount)} ${group.totalBonus > 0 ? `| پاداش: +${formatCurrency(group.totalBonus)}` : ""} ${group.totalFine > 0 ? `| جریمه: -${formatCurrency(group.totalFine)}` : ""}</p>`
                                         : ""
                                     }
@@ -5936,7 +6065,7 @@ document.addEventListener("DOMContentLoaded", () => {
       acc[userMonthKey].baseAmount += bAmount;
       acc[userMonthKey].totalBonus += bonus;
       acc[userMonthKey].totalFine += fine;
-      acc[userMonthKey].finalAmount += (bAmount + bonus - fine);
+      acc[userMonthKey].finalAmount += bAmount + bonus - fine;
       acc[userMonthKey].logs.push(log);
       return acc;
     }, {});
@@ -5990,7 +6119,11 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
-  window.showSecretaryLogDetails = function (userId, monthKey, statusFilter = "unpaid") {
+  window.showSecretaryLogDetails = function (
+    userId,
+    monthKey,
+    statusFilter = "unpaid",
+  ) {
     if (
       !currentUser?.isAdmin &&
       !hasPermission(PERMISSIONS.MANAGE_SECRETARY_LOGS) &&
@@ -6042,57 +6175,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     detailTableBody.innerHTML = sortedLogs
-      .map(
-        (log) => {
-          const bonusVal = Number(log.bonus) || 0;
-          const fineVal = Number(log.fine) || 0;
+      .map((log) => {
+        const bonusVal = Number(log.bonus) || 0;
+        const fineVal = Number(log.fine) || 0;
 
-          let bonusFineHtml = "";
-          if (showSalaryAmounts) {
-            const parts = [];
-            if (bonusVal > 0) {
-              parts.push(`
+        let bonusFineHtml = "";
+        if (showSalaryAmounts) {
+          const parts = [];
+          if (bonusVal > 0) {
+            parts.push(`
                 <div class="flex items-center justify-between gap-2 text-xs bg-emerald-900/40 text-emerald-300 px-2 py-1 rounded border border-emerald-700/50">
                   <div>
                     <span class="font-bold">پاداش: +${formatCurrency(bonusVal)}</span>
                     ${log.bonus_description ? `<p class="text-[11px] text-emerald-400">${log.bonus_description}</p>` : ""}
                   </div>
-                  ${hasPermission(PERMISSIONS.MANAGE_SECRETARY_LOGS) ? `
+                  ${
+                    hasPermission(PERMISSIONS.MANAGE_SECRETARY_LOGS)
+                      ? `
                     <div class="flex items-center gap-1">
                       <button onclick="openSecretaryBonusModal('${log.id}')" title="ویرایش پاداش" class="text-emerald-300 hover:text-white">✏️</button>
                       <button onclick="deleteSecretaryBonus('${log.id}')" title="حذف پاداش" class="text-red-400 hover:text-red-200">❌</button>
                     </div>
-                  ` : ""}
+                  `
+                      : ""
+                  }
                 </div>
               `);
-            }
-            if (fineVal > 0) {
-              parts.push(`
+          }
+          if (fineVal > 0) {
+            parts.push(`
                 <div class="flex items-center justify-between gap-2 text-xs bg-rose-900/40 text-rose-300 px-2 py-1 rounded border border-rose-700/50">
                   <div>
                     <span class="font-bold">جریمه: -${formatCurrency(fineVal)}</span>
                     ${log.fine_description ? `<p class="text-[11px] text-rose-400">${log.fine_description}</p>` : ""}
                   </div>
-                  ${hasPermission(PERMISSIONS.MANAGE_SECRETARY_LOGS) ? `
+                  ${
+                    hasPermission(PERMISSIONS.MANAGE_SECRETARY_LOGS)
+                      ? `
                     <div class="flex items-center gap-1">
                       <button onclick="openSecretaryFineModal('${log.id}')" title="ویرایش جریمه" class="text-rose-300 hover:text-white">✏️</button>
                       <button onclick="deleteSecretaryFine('${log.id}')" title="حذف جریمه" class="text-red-400 hover:text-red-200">❌</button>
                     </div>
-                  ` : ""}
+                  `
+                      : ""
+                  }
                 </div>
               `);
-            }
-
-            if (parts.length === 0) {
-              bonusFineHtml = '<span class="text-stone-500">---</span>';
-            } else {
-              bonusFineHtml = `<div class="flex flex-col gap-1">${parts.join("")}</div>`;
-            }
-          } else {
-            bonusFineHtml = '<span class="text-stone-500">مخفی</span>';
           }
 
-          return `
+          if (parts.length === 0) {
+            bonusFineHtml = '<span class="text-stone-500">---</span>';
+          } else {
+            bonusFineHtml = `<div class="flex flex-col gap-1">${parts.join("")}</div>`;
+          }
+        } else {
+          bonusFineHtml = '<span class="text-stone-500">مخفی</span>';
+        }
+
+        return `
                 <tr class="border-b border-stone-700 hover:bg-stone-800">
                     <td class="px-4 py-2">${formatShamsiDate(log.date)}</td>
                     <td class="px-4 py-2">${moment(log.date).format("dddd")}</td>
@@ -6123,8 +6263,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
                 </tr>
             `;
-        },
-      )
+      })
       .join("");
 
     getEl("secretary-detail-view").classList.remove("hidden");
@@ -6158,7 +6297,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           await Promise.all(deletePromises);
 
-          showNotification(`آرشیو کارکرد ${user.username} برای ${monthName} با موفقیت حذف شد.`);
+          showNotification(
+            `آرشیو کارکرد ${user.username} برای ${monthName} با موفقیت حذف شد.`,
+          );
           await fetchAndRenderPage("secretary", true);
         } catch (error) {
           console.error("Failed to delete monthly archive logs:", error);
@@ -6259,7 +6400,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const amount = Math.round(((durationMinutes / 60) * user.hourly_rate) / 1000) * 1000;
+    const amount =
+      Math.round(((durationMinutes / 60) * user.hourly_rate) / 1000) * 1000;
     // Build the secretary log object expected by the server
     const newLog = {
       id: generateId(),
@@ -6484,7 +6626,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const amount = Math.round(((durationMinutes / 60) * user.hourly_rate) / 1000) * 1000;
+    const amount =
+      Math.round(((durationMinutes / 60) * user.hourly_rate) / 1000) * 1000;
 
     const updatedLog = {
       ...originalLog,
@@ -6648,7 +6791,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.removeServiceFromOrder = async (orderId, serviceIndex) => {
     const orderIndex = localData.orders.findIndex((o) => o.id === orderId);
-    if (orderIndex === -1 || localData.orders[orderIndex].status === Constants.ORDER_STATUS_PAID)
+    if (
+      orderIndex === -1 ||
+      localData.orders[orderIndex].status === Constants.ORDER_STATUS_PAID
+    )
       return;
 
     const updatedOrder = JSON.parse(
@@ -6705,7 +6851,9 @@ document.addEventListener("DOMContentLoaded", () => {
         showNotification("لطفا مدت زمان معتبری را وارد کنید.", true);
         return;
       }
-      newScheduledEndTime = TimeService.nowMoment().add(durationMinutes, "minutes").toDate();
+      newScheduledEndTime = TimeService.nowMoment()
+        .add(durationMinutes, "minutes")
+        .toDate();
     } else if (limitType === "amount") {
       const targetAmount = getNumericValue("extend-order-amount");
       if (targetAmount <= 0) {
@@ -6718,7 +6866,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       const durationMinutes = (targetAmount / ratePrice) * 60;
-      newScheduledEndTime = TimeService.nowMoment().add(durationMinutes, "minutes").toDate();
+      newScheduledEndTime = TimeService.nowMoment()
+        .add(durationMinutes, "minutes")
+        .toDate();
     }
 
     updatedOrder.scheduledEndTime = newScheduledEndTime;
@@ -6859,7 +7009,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderUpcomingTournament(tournament) {
     const container = getEl("upcoming-tournament-view");
-    const isRegistrationOpen = TimeService.nowDate() < new Date(tournament.startDate);
+    const isRegistrationOpen =
+      TimeService.nowDate() < new Date(tournament.startDate);
 
     container.innerHTML = `
                 <div class="card">
@@ -7274,7 +7425,9 @@ document.addEventListener("DOMContentLoaded", () => {
       endOfCalculationTime = new Date(order.scheduledEndTime);
     } else {
       endOfCalculationTime =
-        order.status === Constants.ORDER_STATUS_ACTIVE ? TimeService.nowDate() : new Date(order.endDate);
+        order.status === Constants.ORDER_STATUS_ACTIVE
+          ? TimeService.nowDate()
+          : new Date(order.endDate);
     }
 
     // [FIX] اگر زمان فاکتور به پایان رسیده باشد، محاسبه را در زمان پایان متوقف کن
@@ -7374,7 +7527,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const subTotal = roundedGameCost + buffetCost + servicesCost;
 
     const discount =
-      calculationContext === "settlement" && typeof currentSettlement !== "undefined" && currentSettlement.payments
+      calculationContext === "settlement" &&
+      typeof currentSettlement !== "undefined" &&
+      currentSettlement.payments
         ? currentSettlement.payments
             .filter(
               (p) =>
@@ -7467,7 +7622,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const duration = moment.duration(
           new Date(segment.endTime) - new Date(segment.startTime),
         );
-        const cost = Math.round(((duration.asMinutes() / 60) * rate.price) / 1000) * 1000;
+        const cost =
+          Math.round(((duration.asMinutes() / 60) * rate.price) / 1000) * 1000;
         historyHTML += `
                         <div class="flex justify-between items-center">
                             <span>- ${consoleItem.type} ${consoleItem.number} (${rate.name})</span>
@@ -7487,7 +7643,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const addBtn = getEl("add-payment-part-btn");
     const method = getEl("payment-method")?.value;
 
-    if (!infoContainer || method !== Constants.PAYMENT_TYPE_CREDIT || !currentSettlement?.creditPaymentCustomerId) {
+    if (
+      !infoContainer ||
+      method !== Constants.PAYMENT_TYPE_CREDIT ||
+      !currentSettlement?.creditPaymentCustomerId
+    ) {
       if (infoContainer) infoContainer.classList.add("hidden");
       if (addBtn) addBtn.disabled = false;
       return;
@@ -7515,27 +7675,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const currentBalance = Number(customer.balance || 0);
     const debt = currentBalance < 0 ? Math.abs(currentBalance) : 0;
-    const creditLimit = (customer.creditLimit === null || customer.creditLimit === undefined || customer.creditLimit === "") ? null : Number(customer.creditLimit);
-    const availableCredit = creditLimit === null ? null : (currentBalance + creditLimit);
+    const creditLimit =
+      customer.creditLimit === null ||
+      customer.creditLimit === undefined ||
+      customer.creditLimit === ""
+        ? null
+        : Number(customer.creditLimit);
+    const availableCredit =
+      creditLimit === null ? null : currentBalance + creditLimit;
 
     const inputAmount = getNumericValue("payment-amount");
     const realPaid = currentSettlement.payments
-      .filter((p) => p.method !== "discount" && p.method !== Constants.PAYMENT_TYPE_DISCOUNT)
+      .filter(
+        (p) =>
+          p.method !== "discount" &&
+          p.method !== Constants.PAYMENT_TYPE_DISCOUNT,
+      )
       .reduce((sum, p) => sum + p.amount, 0);
     const remaining = currentSettlement.totalAmount - realPaid;
-    const amountToCheck = inputAmount > 0 ? inputAmount : (remaining > 0 ? remaining : 0);
+    const amountToCheck =
+      inputAmount > 0 ? inputAmount : remaining > 0 ? remaining : 0;
 
-    const isSufficient = creditLimit === null || (amountToCheck <= availableCredit);
+    const isSufficient =
+      creditLimit === null || amountToCheck <= availableCredit;
 
     if (addBtn) {
       addBtn.disabled = !isSufficient;
     }
 
     infoContainer.innerHTML = `
-      <div class="flex justify-between"><span class="text-stone-400">بدهی فعلی:</span><span class="${debt > 0 ? 'text-red-400 font-bold' : 'text-stone-200'}">${formatCurrency(debt)}</span></div>
-      <div class="flex justify-between"><span class="text-stone-400">سقف اعتبار:</span><span class="text-stone-200">${creditLimit === null ? 'آزاد' : formatCurrency(creditLimit)}</span></div>
-      <div class="flex justify-between"><span class="text-stone-400">اعتبار قابل استفاده:</span><span class="${availableCredit !== null && availableCredit < amountToCheck ? 'text-red-400 font-bold' : 'text-green-400 font-bold'}">${availableCredit === null ? 'آزاد' : formatCurrency(availableCredit)}</span></div>
-      <div class="flex justify-between border-t border-stone-700 pt-1 mt-1 font-bold"><span>وضعیت اعتبار:</span><span class="${isSufficient ? 'text-green-400' : 'text-red-400'}">${isSufficient ? 'کافی (مجاز)' : 'ناکافی - سقف اعتبار پاسخگو نیست'}</span></div>
+      <div class="flex justify-between"><span class="text-stone-400">بدهی فعلی:</span><span class="${debt > 0 ? "text-red-400 font-bold" : "text-stone-200"}">${formatCurrency(debt)}</span></div>
+      <div class="flex justify-between"><span class="text-stone-400">سقف اعتبار:</span><span class="text-stone-200">${creditLimit === null ? "آزاد" : formatCurrency(creditLimit)}</span></div>
+      <div class="flex justify-between"><span class="text-stone-400">اعتبار قابل استفاده:</span><span class="${availableCredit !== null && availableCredit < amountToCheck ? "text-red-400 font-bold" : "text-green-400 font-bold"}">${availableCredit === null ? "آزاد" : formatCurrency(availableCredit)}</span></div>
+      <div class="flex justify-between border-t border-stone-700 pt-1 mt-1 font-bold"><span>وضعیت اعتبار:</span><span class="${isSufficient ? "text-green-400" : "text-red-400"}">${isSufficient ? "کافی (مجاز)" : "ناکافی - سقف اعتبار پاسخگو نیست"}</span></div>
     `;
     infoContainer.classList.remove("hidden");
   }
@@ -7586,7 +7758,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const finalizeBtn = getEl("finalize-settlement-btn");
     const isPrepayment =
-      currentSettlement.order && currentSettlement.order.status === Constants.ORDER_STATUS_ACTIVE;
+      currentSettlement.order &&
+      currentSettlement.order.status === Constants.ORDER_STATUS_ACTIVE;
 
     // برای پیش‌پرداخت، دکمه را فعال کن اگر حداقل یک پرداخت وجود داشته باشد
     if (isPrepayment) {
@@ -7598,7 +7771,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderPaymentParts() {
     const list = getEl("payment-parts-list");
-    const methodLabels = { cash: "نقد", card: "کارتخوان", card_to_card: "کارت به کارت", credit: "اعتبار", discount: "تخفیف", check: "چک" };
+    const methodLabels = {
+      cash: "نقد",
+      card: "کارتخوان",
+      card_to_card: "کارت به کارت",
+      credit: "اعتبار",
+      discount: "تخفیف",
+      check: "چک",
+    };
     list.innerHTML = currentSettlement.payments
       .map((p, index) => {
         let paymentText = `${methodLabels[p.method] || p.method}: ${formatCurrency(p.amount)}`;
@@ -7609,7 +7789,10 @@ document.addEventListener("DOMContentLoaded", () => {
           if (creditCustomer) {
             paymentText = `${methodLabels[p.method]} (${creditCustomer.name}): ${formatCurrency(p.amount)}`;
           }
-        } else if ((p.method === Constants.PAYMENT_TYPE_CHECK || p.method === "check") && p.checkDate) {
+        } else if (
+          (p.method === Constants.PAYMENT_TYPE_CHECK || p.method === "check") &&
+          p.checkDate
+        ) {
           paymentText += ` (تاریخ چک: ${formatShamsiDate(p.checkDate)})`;
         }
         return `
@@ -7685,7 +7868,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     recalculateSettlement(); // Make sure all amounts are up-to-date
 
-    const isPrepayment = currentSettlement.order.status === Constants.ORDER_STATUS_ACTIVE;
+    const isPrepayment =
+      currentSettlement.order.status === Constants.ORDER_STATUS_ACTIVE;
     const settlementData = {
       customerId: currentSettlement.customerId,
       finalGameCost: currentSettlement.finalGameCost,
@@ -7793,7 +7977,8 @@ document.addEventListener("DOMContentLoaded", () => {
           new Date(segment.endTime) - new Date(segment.startTime),
         );
         const price = rate ? rate.price : 0;
-        const cost = Math.round(((duration.asMinutes() / 60) * price) / 1000) * 1000;
+        const cost =
+          Math.round(((duration.asMinutes() / 60) * price) / 1000) * 1000;
         const consoleName = consoleHist
           ? `${consoleHist.type} ${consoleHist.number}`
           : "نامشخص";
@@ -7812,7 +7997,9 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       const lastPrice = lastRate ? lastRate.price : 0;
       const lastSegmentCost =
-        Math.round(((lastSegmentDuration.asMinutes() / 60) * lastPrice) / 1000) * 1000;
+        Math.round(
+          ((lastSegmentDuration.asMinutes() / 60) * lastPrice) / 1000,
+        ) * 1000;
       const lastConsoleName = lastConsole
         ? `${lastConsole.type} ${lastConsole.number}`
         : "نامشخص";
@@ -7867,7 +8054,13 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
     const paymentsList = getEl("details-payments-list");
-    const methodLabels = { cash: "نقد", card: "کارتخوان", card_to_card: "کارت به کارت", credit: "اعتبار", discount: "تخفیف" };
+    const methodLabels = {
+      cash: "نقد",
+      card: "کارتخوان",
+      card_to_card: "کارت به کارت",
+      credit: "اعتبار",
+      discount: "تخفیف",
+    };
     if (order.payments && order.payments.length > 0) {
       paymentsList.innerHTML = order.payments
         .map((p) => {
@@ -7879,7 +8072,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (creditCustomer) {
               paymentText += ` (${creditCustomer.name})`;
             }
-          } else if ((p.method === Constants.PAYMENT_TYPE_CHECK || p.method === "check") && p.checkDate) {
+          } else if (
+            (p.method === Constants.PAYMENT_TYPE_CHECK ||
+              p.method === "check") &&
+            p.checkDate
+          ) {
             paymentText += ` (تاریخ چک: ${formatShamsiDate(p.checkDate)})`;
           }
           return `<div class="flex justify-between"><span>${paymentText}:</span><span>${formatCurrency(p.amount)}</span></div>`;
@@ -7908,40 +8105,46 @@ document.addEventListener("DOMContentLoaded", () => {
     // Notification Center Event Listeners
     const notifBellMobile = getEl("notif-bell-btn-mobile");
     if (notifBellMobile) {
-      notifBellMobile.addEventListener("click", () => openModal("notification-history-modal"));
+      notifBellMobile.addEventListener("click", () =>
+        openModal("notification-history-modal"),
+      );
     }
     const notifBellDesktop = getEl("notif-bell-btn-desktop");
     if (notifBellDesktop) {
-      notifBellDesktop.addEventListener("click", () => openModal("notification-history-modal"));
+      notifBellDesktop.addEventListener("click", () =>
+        openModal("notification-history-modal"),
+      );
     }
     const notifMarkAllRead = getEl("notif-mark-all-read-btn");
     if (notifMarkAllRead) {
-      notifMarkAllRead.addEventListener("click", () => window.NotificationCenter.markAllAsRead());
+      notifMarkAllRead.addEventListener("click", () =>
+        window.NotificationCenter.markAllAsRead(),
+      );
     }
     const notifClearHistory = getEl("notif-clear-history-btn");
     if (notifClearHistory) {
-      notifClearHistory.addEventListener("click", () => window.NotificationCenter.clearHistory());
+      notifClearHistory.addEventListener("click", () =>
+        window.NotificationCenter.clearHistory(),
+      );
     }
     const notifTabAll = getEl("notif-tab-all");
     if (notifTabAll) {
-      notifTabAll.addEventListener("click", () => window.NotificationCenter.setFilter("all"));
+      notifTabAll.addEventListener("click", () =>
+        window.NotificationCenter.setFilter("all"),
+      );
     }
     const notifTabUnread = getEl("notif-tab-unread");
     if (notifTabUnread) {
-      notifTabUnread.addEventListener("click", () => window.NotificationCenter.setFilter("unread"));
+      notifTabUnread.addEventListener("click", () =>
+        window.NotificationCenter.setFilter("unread"),
+      );
     }
     addListener("login-form", "submit", handleLogin);
     addListener("new-customer-form", "submit", handleNewCustomer);
     addListener("edit-customer-form", "submit", handleEditCustomer);
-    addListener("add-credit-payment-form", 
-      "submit",
-      handleAddCreditPayment,
-    );
+    addListener("add-credit-payment-form", "submit", handleAddCreditPayment);
     addListener("deduct-credit-form", "submit", handleDeductCredit);
-    addListener("new-buffet-item-form", 
-      "submit",
-      handleNewBuffetItem,
-    );
+    addListener("new-buffet-item-form", "submit", handleNewBuffetItem);
     addListener("edit-buffet-form", "submit", handleEditBuffetItem);
     addListener("new-console-form", "submit", handleNewConsole);
     addListener("edit-console-form", "submit", handleEditConsole);
@@ -7951,33 +8154,15 @@ document.addEventListener("DOMContentLoaded", () => {
     addListener("new-check-form", "submit", handleNewCheck);
     addListener("settle-check-form", "submit", handleSettleCheck);
     addListener("edit-expense-form", "submit", handleEditExpense);
-    addListener("new-secretary-log-form", 
-      "submit",
-      handleNewSecretaryLog,
-    );
-    addListener("edit-secretary-log-form", 
-      "submit",
-      handleEditSecretaryLog,
-    );
-    addListener("secretary-bonus-form", 
-      "submit",
-      handleSaveSecretaryBonus,
-    );
-    addListener("secretary-fine-form", 
-      "submit",
-      handleSaveSecretaryFine,
-    );
+    addListener("new-secretary-log-form", "submit", handleNewSecretaryLog);
+    addListener("edit-secretary-log-form", "submit", handleEditSecretaryLog);
+    addListener("secretary-bonus-form", "submit", handleSaveSecretaryBonus);
+    addListener("secretary-fine-form", "submit", handleSaveSecretaryFine);
 
     addListener("new-order-form", "submit", handleNewOrder);
-    addListener("add-buffet-to-order-form", 
-      "submit",
-      handleAddBuffetToOrder,
-    );
+    addListener("add-buffet-to-order-form", "submit", handleAddBuffetToOrder);
     addListener("add-service-form", "submit", handleAddService);
-    addListener("transfer-order-form", 
-      "submit",
-      handleTransferOrder,
-    );
+    addListener("transfer-order-form", "submit", handleTransferOrder);
     addListener("logout-button", "click", handleLogout);
     addListener("add-rate-field-btn", "click", () =>
       addRateField("rate-fields-container"),
@@ -7988,14 +8173,8 @@ document.addEventListener("DOMContentLoaded", () => {
     addListener("notification-ok-btn", "click", () =>
       closeModal("notification-modal"),
     );
-    addListener("add-payment-part-btn", 
-      "click",
-      handleAddPaymentPart,
-    );
-    addListener("finalize-settlement-btn", 
-      "click",
-      handleFinalizeSettlement,
-    );
+    addListener("add-payment-part-btn", "click", handleAddPaymentPart);
+    addListener("finalize-settlement-btn", "click", handleFinalizeSettlement);
     addListener("settle-close-btn", "click", () =>
       closeModal("settle-order-modal"),
     );
@@ -8022,10 +8201,7 @@ document.addEventListener("DOMContentLoaded", () => {
         navigateTo(link.dataset.page);
       }
     });
-    addListener("create-tournament-form", 
-      "submit",
-      handleNewTournament,
-    );
+    addListener("create-tournament-form", "submit", handleNewTournament);
     addListener("new-tournament-date-display", "click", () =>
       openShamsiDatePicker(
         "new-tournament-date",
@@ -8049,9 +8225,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 300); // Debounce for 300ms
     });
 
-    addListener("customers-load-more", "click", () =>
-      loadMore("customers"),
-    );
+    addListener("customers-load-more", "click", () => loadMore("customers"));
 
     // [NEW] Event listeners for Buffet table searching and sorting
     let buffetSearchTimeout;
@@ -8064,9 +8238,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 300);
     });
 
-    addListener("buffet-load-more", "click", () =>
-      loadMore("buffet"),
-    );
+    addListener("buffet-load-more", "click", () => loadMore("buffet"));
 
     // [NEW] Event listeners for Reports table filtering
     let reportSearchTimeout;
@@ -8085,9 +8257,7 @@ document.addEventListener("DOMContentLoaded", () => {
       fetchAndRenderReports();
     });
 
-    addListener("reports-load-more", "click", () =>
-      loadMore("reports"),
-    );
+    addListener("reports-load-more", "click", () => loadMore("reports"));
 
     addListener("report-date-from", "click", () => {
       openShamsiDatePicker(null, "report-date-from", false, (selectedDate) => {
@@ -8120,14 +8290,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 300);
     });
 
-    addListener("expenses-load-more", "click", () =>
-      loadMore("expenses"),
-    );
+    addListener("expenses-load-more", "click", () => loadMore("expenses"));
 
-    addListener("edit-description-form", 
-      "submit",
-      handleEditDescription,
-    );
+    addListener("edit-description-form", "submit", handleEditDescription);
     addListener("edit-order-form", "submit", handleEditOrder);
     addListener("edit-limit-type-selector", "change", (e) => {
       const timeContainer = getEl("edit-time-limit-container");
@@ -8172,12 +8337,12 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (target.id === "report-nav-prev") {
         const newMoment = reportsState.currentMoment
           .clone()
-          .subtract(1, reportsState.period === "monthly" ? "months" : "years");
+          .subtract(1, reportsState.period === "monthly" ? "jMonth" : "jYear");
         updateReports(reportsState.period, newMoment);
       } else if (target.id === "report-nav-next") {
         const newMoment = reportsState.currentMoment
           .clone()
-          .add(1, reportsState.period === "monthly" ? "months" : "years");
+          .add(1, reportsState.period === "monthly" ? "jMonth" : "jYear");
         updateReports(reportsState.period, newMoment);
       }
     });
@@ -8196,7 +8361,10 @@ document.addEventListener("DOMContentLoaded", () => {
         getEl("credit-customer-search").value = "";
         getEl("credit-customer-results").innerHTML = "";
         updateSettlementCreditInfo();
-      } else if (e.target.value === Constants.PAYMENT_TYPE_CHECK || e.target.value === "check") {
+      } else if (
+        e.target.value === Constants.PAYMENT_TYPE_CHECK ||
+        e.target.value === "check"
+      ) {
         creditCustomerContainer.classList.add("hidden");
         checkDateContainer.classList.remove("hidden");
         paymentAmountContainer.classList.remove("hidden");
@@ -8227,7 +8395,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     addListener("add-credit-payment-method", "change", (e) => {
       const container = getEl("add-credit-check-date-container");
-      if (e.target.value === Constants.PAYMENT_TYPE_CHECK || e.target.value === "check") {
+      if (
+        e.target.value === Constants.PAYMENT_TYPE_CHECK ||
+        e.target.value === "check"
+      ) {
         container.classList.remove("hidden");
       } else {
         container.classList.add("hidden");
@@ -8235,7 +8406,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     addListener("add-credit-check-date-display", "click", () => {
-      openShamsiDatePicker("add-credit-check-date", "add-credit-check-date-display");
+      openShamsiDatePicker(
+        "add-credit-check-date",
+        "add-credit-check-date-display",
+      );
     });
     let creditCustomerSearchTimeout;
     addListener("credit-customer-search", "input", (e) => {
@@ -8282,11 +8456,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    addListener("new-default-service-form", 
-      "submit",
-      handleNewDefaultService,
-    );
-    addListener("edit-default-service-form", 
+    addListener("new-default-service-form", "submit", handleNewDefaultService);
+    addListener(
+      "edit-default-service-form",
       "submit",
       handleEditDefaultService,
     );
@@ -8325,19 +8497,10 @@ document.addEventListener("DOMContentLoaded", () => {
       shamsiPickerState.currentMoment.add(1, "jMonth");
       renderShamsiCalendar();
     });
-    addListener("shamsi-datepicker-grid", 
-      "click",
-      handleDateSelection,
-    );
-    addListener("shamsi-datepicker-grid", 
-      "keydown",
-      handleDateSelection,
-    );
+    addListener("shamsi-datepicker-grid", "click", handleDateSelection);
+    addListener("shamsi-datepicker-grid", "keydown", handleDateSelection);
 
-    addListener("extend-session-form", 
-      "submit",
-      handleExtendSession,
-    );
+    addListener("extend-session-form", "submit", handleExtendSession);
     addListener("extend-limit-type-selector", "change", (e) => {
       const timeContainer = getEl("extend-time-limit-container");
       const amountContainer = getEl("extend-amount-limit-container");
@@ -8617,7 +8780,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function initPublicStatus() {
     getEl("public-status-screen").classList.remove("hidden");
-    getEl("current-year-status").textContent = TimeService.nowDate().getFullYear();
+    getEl("current-year-status").textContent =
+      TimeService.nowDate().getFullYear();
 
     updatePublicClock();
     if (publicClockInterval) clearInterval(publicClockInterval);
@@ -8642,15 +8806,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updatePublicElapsedTimers() {
-    document.querySelectorAll('#status-container .card-timer[data-start-time]').forEach(timerDiv => {
-      const startTime = moment(timerDiv.dataset.startTime);
-      const now = TimeService.nowMoment();
-      const duration = moment.duration(now.diff(startTime));
-      const hours = String(Math.floor(duration.asHours())).padStart(2, '0');
-      const minutes = String(duration.minutes()).padStart(2, '0');
-      const seconds = String(duration.seconds()).padStart(2, '0');
-      timerDiv.innerHTML = `مدت گذشته: <strong>${hours}:${minutes}:${seconds}</strong>`;
-    });
+    document
+      .querySelectorAll("#status-container .card-timer[data-start-time]")
+      .forEach((timerDiv) => {
+        const startTime = moment(timerDiv.dataset.startTime);
+        const now = TimeService.nowMoment();
+        const duration = moment.duration(now.diff(startTime));
+        const hours = String(Math.floor(duration.asHours())).padStart(2, "0");
+        const minutes = String(duration.minutes()).padStart(2, "0");
+        const seconds = String(duration.seconds()).padStart(2, "0");
+        timerDiv.innerHTML = `مدت گذشته: <strong>${hours}:${minutes}:${seconds}</strong>`;
+      });
   }
 
   async function fetchAndDisplayPublicStatus() {
@@ -8659,7 +8825,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const response = await fetch(`${API_BASE}?action=public_status`);
-      if (!response.ok) throw new Error('Network response error');
+      if (!response.ok) throw new Error("Network response error");
 
       const data = await response.json();
 
@@ -8680,35 +8846,43 @@ document.addEventListener("DOMContentLoaded", () => {
     const statusContainer = getEl("status-container");
     if (!statusContainer) return;
 
-    statusContainer.innerHTML = '';
+    statusContainer.innerHTML = "";
 
     const { consoles, active_orders } = data;
     consoles.sort((a, b) => parseInt(a.number) - parseInt(b.number));
 
     const ICONS_STATUS = {
       AVAILABLE: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem; height: 1.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>`,
-      OCCUPIED: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem; height: 1.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>`
+      OCCUPIED: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem; height: 1.5rem;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>`,
     };
 
     consoles.forEach((consoleItem, index) => {
-      const activeOrder = active_orders.find(order => order.consoleId === consoleItem.id);
-      const card = document.createElement('div');
+      const activeOrder = active_orders.find(
+        (order) => order.consoleId === consoleItem.id,
+      );
+      const card = document.createElement("div");
       // card.style.animationDelay disabled
 
-      let statusClass, statusIcon, statusText, timerHTML = '';
+      let statusClass,
+        statusIcon,
+        statusText,
+        timerHTML = "";
 
       if (activeOrder) {
-        statusClass = 'occupied';
+        statusClass = "occupied";
         statusIcon = ICONS_STATUS.OCCUPIED;
-        statusText = 'مشغول';
+        statusText = "مشغول";
 
         if (activeOrder.scheduledEndTime) {
           const endTime = moment(activeOrder.scheduledEndTime);
           const now = TimeService.nowMoment();
           if (endTime.isAfter(now)) {
             const duration = moment.duration(endTime.diff(now));
-            const hours = String(Math.floor(duration.asHours())).padStart(2, '0');
-            const minutes = String(duration.minutes()).padStart(2, '0');
+            const hours = String(Math.floor(duration.asHours())).padStart(
+              2,
+              "0",
+            );
+            const minutes = String(duration.minutes()).padStart(2, "0");
             timerHTML = `<div class="card-timer">حدود <strong>${hours}:${minutes}</strong> دیگر خالی می‌شود</div>`;
           } else {
             timerHTML = `<div class="card-timer">زمان به پایان رسیده</div>`;
@@ -8719,9 +8893,9 @@ document.addEventListener("DOMContentLoaded", () => {
           timerHTML = `<div class="card-timer">زمان بازی: <strong>آزاد</strong></div>`;
         }
       } else {
-        statusClass = 'available';
+        statusClass = "available";
         statusIcon = ICONS_STATUS.AVAILABLE;
-        statusText = 'آماده و خالی';
+        statusText = "آماده و خالی";
       }
 
       card.className = `status-card ${statusClass}`;
@@ -8738,51 +8912,65 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderPublicTournamentsStatus(tournaments) {
-    const container = getEl('tournaments-list-status');
+    const container = getEl("tournaments-list-status");
     if (!container) return;
     const now = TimeService.nowDate();
 
-    const upcomingAndActiveTournaments = tournaments.filter(t => !t.isFinished);
+    const upcomingAndActiveTournaments = tournaments.filter(
+      (t) => !t.isFinished,
+    );
 
-    if (!upcomingAndActiveTournaments || upcomingAndActiveTournaments.length === 0) {
-      container.innerHTML = '<p class="text-center text-stone-400 col-span-full">در حال حاضر تورنومنتی فعال یا در صف برگزاری نیست.</p>';
+    if (
+      !upcomingAndActiveTournaments ||
+      upcomingAndActiveTournaments.length === 0
+    ) {
+      container.innerHTML =
+        '<p class="text-center text-stone-400 col-span-full">در حال حاضر تورنومنتی فعال یا در صف برگزاری نیست.</p>';
       return;
     }
 
-    container.innerHTML = upcomingAndActiveTournaments.map(tournament => {
-      const startTime = new Date(tournament.startDate);
-      const isActive = startTime <= now;
+    container.innerHTML = upcomingAndActiveTournaments
+      .map((tournament) => {
+        const startTime = new Date(tournament.startDate);
+        const isActive = startTime <= now;
 
-      if (isActive) {
-        let bracketHTML = '<div class="text-left">';
-        if (tournament.bracket && Object.keys(tournament.bracket).length > 0) {
-          bracketHTML += '<h4 class="text-lg font-bold mt-4 mb-2 text-center text-amber-400">جدول مسابقات</h4>';
-          bracketHTML += '<div class="flex space-x-4 overflow-x-auto p-4">';
-          for (const roundName in tournament.bracket) {
-            bracketHTML += `<div class="flex-shrink-0 w-72 space-y-4">`;
-            bracketHTML += `<h5 class="text-md font-bold text-center text-amber-400">${roundName.replace('-', ' ')}</h5>`;
-            tournament.bracket[roundName].forEach((match) => {
-              const isP1Winner = match.winner && match.winner.id === match.p1.id;
-              const isP2Winner = match.winner && match.winner.id === match.p2.id;
-              bracketHTML += `
+        if (isActive) {
+          let bracketHTML = '<div class="text-left">';
+          if (
+            tournament.bracket &&
+            Object.keys(tournament.bracket).length > 0
+          ) {
+            bracketHTML +=
+              '<h4 class="text-lg font-bold mt-4 mb-2 text-center text-amber-400">جدول مسابقات</h4>';
+            bracketHTML += '<div class="flex space-x-4 overflow-x-auto p-4">';
+            for (const roundName in tournament.bracket) {
+              bracketHTML += `<div class="flex-shrink-0 w-72 space-y-4">`;
+              bracketHTML += `<h5 class="text-md font-bold text-center text-amber-400">${roundName.replace("-", " ")}</h5>`;
+              tournament.bracket[roundName].forEach((match) => {
+                const isP1Winner =
+                  match.winner && match.winner.id === match.p1.id;
+                const isP2Winner =
+                  match.winner && match.winner.id === match.p2.id;
+                bracketHTML += `
                 <div class="bg-stone-800 p-3 rounded-lg">
                   <div class="flex flex-col space-y-2">
-                    <span class="p-2 ${isP1Winner ? 'text-green-400 font-bold' : ''}">${match.p1.name}</span>
+                    <span class="p-2 ${isP1Winner ? "text-green-400 font-bold" : ""}">${match.p1.name}</span>
                     <div class="text-center text-xs text-stone-500">VS</div>
-                    <span class="p-2 ${isP2Winner ? 'text-green-400 font-bold' : ''}">${match.p2.name}</span>
+                    <span class="p-2 ${isP2Winner ? "text-green-400 font-bold" : ""}">${match.p2.name}</span>
                   </div>
                 </div>
               `;
-            });
-            bracketHTML += `</div>`;
+              });
+              bracketHTML += `</div>`;
+            }
+            bracketHTML += "</div>";
+          } else {
+            bracketHTML +=
+              '<p class="text-stone-400 text-center mt-4">قرعه‌کشی هنوز انجام نشده است.</p>';
           }
-          bracketHTML += '</div>';
-        } else {
-          bracketHTML += '<p class="text-stone-400 text-center mt-4">قرعه‌کشی هنوز انجام نشده است.</p>';
-        }
-        bracketHTML += '</div>';
+          bracketHTML += "</div>";
 
-        return `
+          return `
           <div>
             <div class="status-card occupied animate-pulse">
               <div class="card-title">${tournament.name}</div>
@@ -8795,20 +8983,21 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </div>
         `;
-      } else {
-        return `
+        } else {
+          return `
           <div class="status-card available">
             <div class="card-title">${tournament.name}</div>
             <div class="text-lg text-stone-300 mt-2 space-y-2">
               <div class="flex justify-between"><span>وضعیت:</span><span class="font-bold text-green-400">پیش ثبت نام</span></div>
               <div class="flex justify-between"><span>بازی:</span><span class="font-bold">${tournament.game}</span></div>
-              <div class="flex justify-between"><span>زمان شروع:</span><span class="font-bold">${new Date(tournament.startDate).toLocaleString('fa-IR')}</span></div>
+              <div class="flex justify-between"><span>زمان شروع:</span><span class="font-bold">${new Date(tournament.startDate).toLocaleString("fa-IR")}</span></div>
               <div class="flex justify-between"><span>ظرفیت:</span><span class="font-bold">${tournament.participants.length} نفر ثبت نام کرده‌اند</span></div>
             </div>
           </div>
         `;
-      }
-    }).join('');
+        }
+      })
+      .join("");
   }
 
   async function init() {
@@ -8831,7 +9020,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const result = await response.json();
         if (result.success) {
           lastServerVersions = result.data.versions;
-          if (result.data.server_time) TimeService.sync(result.data.server_time);
+          if (result.data.server_time)
+            TimeService.sync(result.data.server_time);
         }
 
         await loadEssentialData();
@@ -8885,8 +9075,8 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
 
-      const inPagesDir = window.location.pathname.includes('/pages/');
-      window.location.href = inPagesDir ? 'orders.html' : 'pages/orders.html';
+      const inPagesDir = window.location.pathname.includes("/pages/");
+      window.location.href = inPagesDir ? "orders.html" : "pages/orders.html";
     } else {
       const errorEl = getEl("login-error");
       if (errorEl) {
@@ -8896,7 +9086,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-    async function pollVersions() {
+  async function pollVersions() {
     if (!autoSyncEnabled || !currentUser) return;
 
     // Also update Attendance UI if on secretary page during polling
@@ -8969,7 +9159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-function showAppForPage(pageId) {
+  function showAppForPage(pageId) {
     const loginScreen = getEl("login-screen");
     if (loginScreen) loginScreen.classList.add("hidden");
     const appContainer = getEl("app-container");
@@ -8979,11 +9169,15 @@ function showAppForPage(pageId) {
     }
     const navSettings = getEl("nav-settings");
     if (navSettings) {
-      navSettings.style.display = hasPermission(PERMISSIONS.VIEW_SETTINGS) ? "flex" : "none";
+      navSettings.style.display = hasPermission(PERMISSIONS.VIEW_SETTINGS)
+        ? "flex"
+        : "none";
     }
     const navReports = getEl("nav-reports");
     if (navReports) {
-      navReports.style.display = hasPermission(PERMISSIONS.VIEW_REPORTS) ? "flex" : "none";
+      navReports.style.display = hasPermission(PERMISSIONS.VIEW_REPORTS)
+        ? "flex"
+        : "none";
     }
 
     updateLiveClock();
@@ -9009,11 +9203,15 @@ function showAppForPage(pageId) {
     setupEventListeners();
 
     const path = window.location.pathname;
-    const inPagesDir = path.includes('/pages/');
-    const fileName = path.split('/').pop().replace('.html', '');
-    const currentPage = inPagesDir ? (fileName || 'orders') : (fileName === 'index' || fileName === '' ? 'status' : 'status');
+    const inPagesDir = path.includes("/pages/");
+    const fileName = path.split("/").pop().replace(".html", "");
+    const currentPage = inPagesDir
+      ? fileName || "orders"
+      : fileName === "index" || fileName === ""
+        ? "status"
+        : "status";
 
-    if (currentPage === 'status') {
+    if (currentPage === "status") {
       initPublicStatus();
       return;
     }
@@ -9031,7 +9229,8 @@ function showAppForPage(pageId) {
         const result = await response.json();
         if (result.success) {
           lastServerVersions = result.data.versions;
-          if (result.data.server_time) TimeService.sync(result.data.server_time);
+          if (result.data.server_time)
+            TimeService.sync(result.data.server_time);
         }
 
         await loadEssentialData();
@@ -9040,17 +9239,27 @@ function showAppForPage(pageId) {
           (u) => u.id === currentUser.id,
         );
         if (userExistsOnServer) {
-          const firstPermittedPage = Object.keys(PAGE_PERMISSIONS).find((p) => hasPermission(PAGE_PERMISSIONS[p])) || "orders";
+          const firstPermittedPage =
+            Object.keys(PAGE_PERMISSIONS).find((p) =>
+              hasPermission(PAGE_PERMISSIONS[p]),
+            ) || "orders";
 
-          if (currentPage === 'login') {
-            window.location.href = inPagesDir ? `${firstPermittedPage}.html` : `pages/${firstPermittedPage}.html`;
+          if (currentPage === "login") {
+            window.location.href = inPagesDir
+              ? `${firstPermittedPage}.html`
+              : `pages/${firstPermittedPage}.html`;
             return;
           }
 
           const requiredPerm = PAGE_PERMISSIONS[currentPage];
           if (requiredPerm && !hasPermission(requiredPerm)) {
-            showNotification("شما دسترسی لازم برای مشاهده این صفحه را ندارید.", true);
-            window.location.href = inPagesDir ? `${firstPermittedPage}.html` : `pages/${firstPermittedPage}.html`;
+            showNotification(
+              "شما دسترسی لازم برای مشاهده این صفحه را ندارید.",
+              true,
+            );
+            window.location.href = inPagesDir
+              ? `${firstPermittedPage}.html`
+              : `pages/${firstPermittedPage}.html`;
             return;
           }
 
@@ -9067,8 +9276,8 @@ function showAppForPage(pageId) {
         );
       }
     } else {
-      if (currentPage !== 'login') {
-        window.location.href = inPagesDir ? 'login.html' : 'pages/login.html';
+      if (currentPage !== "login") {
+        window.location.href = inPagesDir ? "login.html" : "pages/login.html";
       } else {
         const loginScreen = getEl("login-screen");
         if (loginScreen) loginScreen.classList.remove("hidden");
